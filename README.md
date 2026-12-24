@@ -1,5 +1,5 @@
 # Bia e Lume — O Caminho das Tintas
-Protótipo 0.14 — Papai na cachoeira — 24/12/2026
+Protótipo 0.15 — Pequenos detalhes do bosque — 24/12/2026
 
 Aventura original para SNES, construída para explorar sem pressa. Sem login, telemetria, anúncios, pontuação, cronômetro, perda de vidas ou música. A acessibilidade sensorial faz parte do projeto desde o início.
 
@@ -8,6 +8,10 @@ Aventura original para SNES, construída para explorar sem pressa. Sem login, te
 **Estado:** protótipo em desenvolvimento, destinado à exploração livre. A arte e a lógica são originais; não são utilizados assets ou ROMs de jogos comerciais.
 
 **Modo calmo:** paleta suavizada e bichinhos sem animação. **Modo aventura:** pequenos movimentos ambientais sem pressão ou penalidades. Ambos mantêm as mesmas possibilidades de exploração.
+
+## Novidades da v0.15
+- Nova fala do papai: “Oi Bia, o que você descobriu até agora? Continua explorando o mundo minha filha.” A pausa opcional e a recuperação das sakuras permanecem.
+- 14 pequenos detalhes estáticos no bosque: cogumelos, samambaias, folhas aquáticas e pétalas. Sem novas colisões, animações, sons ou tarefas.
 
 ## Novidade da v0.14
 - Papai agora está em pé, com proporções mais altas, pernas alongadas e silhueta natural. Mantém os óculos, a roupa, o café e o livro. A interação de descanso e recuperação de sakuras continua igual.
@@ -51,7 +55,7 @@ Aventura original para SNES, construída para explorar sem pressa. Sem login, te
 - A interação de cada ponto é definida em src/outdoor_layout.py para futuras expansões.
 
 ## Como testar
-Compile seguindo os passos abaixo ou baixe o artefato de uma execução bem-sucedida na aba [Actions](https://github.com/rafaelrmayer/bia-e-lume-snes/actions). Abra o arquivo `build/Bia-e-Lume-v0.14.sfc` no EmulatorJS ou RetroArch.
+Compile seguindo os passos abaixo ou baixe o artefato de uma execução bem-sucedida na aba [Actions](https://github.com/rafaelrmayer/bia-e-lume-snes/actions). Abra o arquivo `build/Bia-e-Lume-v0.15.sfc` no EmulatorJS ou RetroArch.
 - Direcional: caminhar.
 - A/Z: acordar, confirmar, pegar itens, abrir portas e interagir/fechar mensagens.
 - B/X: fechar interação, abrir/fechar mochila; nas configurações, voltar ao título.
@@ -68,7 +72,7 @@ python3 src/build.py
 python3 -m unittest discover -s tests -v
 python3 tests/render_preview.py
 ```
-Dezoito testes no modelo parcial de CPU/MMIO verificam a estrutura da ROM, modos, direção, animação, quarto, cozinha, diálogo, colisões, exploração das seis telas, Lume seguindo a trilha, todas as dezesseis interações, coleta única, independência das frutas e pelúcias, retorno com os itens e exposição da coleção no quarto, restauração da tela, espera por uma nova pressão do botão, passagem livre pelo quarto decorado, recuperação da energia com papai, animações ambientais no modo aventura e imobilidade no modo calmo. As prévias são reconstruídas a partir de VRAM, OAM e CGRAM simuladas; não são capturas de emulador completo. A v0.14 ainda requer teste no emulador e SNES físico.
+Dezenove testes no modelo parcial de CPU/MMIO verificam a estrutura da ROM, modos, direção, animação, quarto, cozinha, diálogo, colisões, exploração das seis telas, Lume seguindo a trilha, todas as dezesseis interações, coleta única, independência das frutas e pelúcias, retorno com os itens e exposição da coleção no quarto, restauração da tela, espera por uma nova pressão do botão, passagem livre pelo quarto decorado, recuperação da energia com papai, animações ambientais no modo aventura e imobilidade no modo calmo. As prévias são reconstruídas a partir de VRAM, OAM e CGRAM simuladas; não são capturas de emulador completo. A v0.15 ainda requer teste no emulador e SNES físico.
 
 Nesta versão: sem uso de itens, inimigos, dano ou salvamento persistente, outros interiores, rede ou interação adicional com os bichinhos do quarto. Os objetos de fruta estão no chão, não são retirados diretamente da arte da árvore. A transição continua por troca de tela sem rolagem contínua.
 
