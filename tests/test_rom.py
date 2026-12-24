@@ -3,7 +3,7 @@ from pathlib import Path
 import unittest, json, struct
 from collections import deque
 ROOT=Path(__file__).resolve().parents[1]
-ROM=(ROOT/'build/Bia-e-Lume-v0.14.sfc').read_bytes()
+ROM=(ROOT/'build/Bia-e-Lume-v0.15.sfc').read_bytes()
 M=json.loads((ROOT/'build/manifest.json').read_text())
 L=M['labels']
 
@@ -538,6 +538,18 @@ class TestROM(unittest.TestCase):
         c.press(h=128);self.assertFalse(c.ram[43]);self.assertEqual(pos(c),start)
         self.assertEqual((c.ram[42],c.ram[44]),flags);self.assertEqual(bytes(c.ram[0x100:0x140]),trail)
         self.assert_life(c)
+    def test_father_dialogue_and_static_details(self):
+        expected=['PAPAI','OI BIA, O QUE VOCÊ DESCOBRIU',
+                  'ATÉ AGORA? CONTINUA EXPLORANDO','O MUNDO MINHA FILHA.','A/Z: LEVANTAR']
+        self.assertEqual(OUT['dialogue']['father'],expected)
+        kinds={d['kind'] for d in OUT['discoveries'] if d['sector']==1}
+        chars=sorted(set(''.join(''.join(OUT['dialogue'][k]) for k in kinds)+' '))
+        panel=struct.unpack('<192H',asset('out_1_page_father'))
+        slot=panel[0]-len(chars)
+        for y,line in enumerate(expected,1):
+            self.assertEqual(list(panel[y*32+1:y*32+1+len(line)]),[slot+chars.index(ch) for ch in line])
+        self.assertEqual(len(OUT['details']),14)
+        self.assertEqual({d[2] for d in OUT['details']},{'mushroom','fern','lily','petals'})
     def test_ambient_life_static_calm_and_gentle_adventure(self):
         def ambient(m):return bytes(m.oam[36:60])
         for calm in (True,False):

@@ -89,6 +89,34 @@ def hud(im):
     d.rectangle((178,208,252,222),fill=(250,239,209))
     label(d,7,212,'A/Z: INTERAGIR')
     label(d,182,212,'B/X: MENU')
+# Small original, static details; no collisions, triggers or new OBJ slots.
+FOREST_DETAILS=[(36,149,'mushroom'),(181,84,'mushroom'),(235,74,'fern'),
+    (284,55,'lily'),(350,164,'lily'),(449,61,'lily'),
+    (588,117,'petals'),(690,124,'petals'),(48,380,'fern'),
+    (180,392,'mushroom'),(351,235,'fern'),(411,280,'mushroom'),
+    (565,348,'petals'),(698,325,'fern')]
+def decorate_forest(im):
+    d=ImageDraw.Draw(im)
+    for x,y,kind in FOREST_DETAILS:
+        if kind=='mushroom':
+            for dx,dy in [(0,0),(5,3)]:
+                a,b=x+dx,y+dy
+                d.line((a,b,a,b+3),fill=(230,207,161),width=2)
+                d.ellipse((a-3,b-3,a+3,b+1),fill=(169,100,79))
+                d.point((a-1,b-2),fill=(245,213,174))
+        elif kind=='fern':
+            d.line((x,y+5,x,y-4),fill=(71,116,65))
+            for dy in [-3,0,3]:
+                d.line((x,y+dy,x-3,y+dy-2),fill=(102,151,77))
+                d.line((x,y+dy,x+3,y+dy-2),fill=(126,166,86))
+        elif kind=='lily':
+            d.ellipse((x-4,y-2,x+4,y+2),fill=(79,132,93))
+            d.line((x,y,x+4,y-2),fill=(112,172,157))
+            d.point((x-2,y-1),fill=(218,184,192))
+        else:
+            for dx,dy in [(-4,0),(1,-2),(4,3),(-1,5)]:
+                d.line((x+dx,y+dy,x+dx+1,y+dy),fill=(229,163,183))
+decorate_forest(world)
 fields={}
 for i,sector in enumerate(SECTORS):
     sx,sy=(i%3)*256,(i//3)*224
@@ -225,7 +253,7 @@ OUT_PAGES={
     'flower':('FLORES','QUE CORES BONITAS!','VAMOS DEIXÁ-LAS CRESCER.','A/Z: CONTINUAR'),
     'bench':('BIA E LUME','UMA PAUSA NO BOSQUE.','FIQUE O QUANTO QUISER.','A/Z: LEVANTAR'),
     'water':('O RIACHO','A ÁGUA SEGUE SEU CAMINHO.','BIA E LUME OBSERVAM.','A/Z: CONTINUAR'),
-    'father':('PAPAI','OI, PEQUENA EXPLORADORA!','DESCANSE COMIGO.','A/Z: LEVANTAR'),
+    'father':('PAPAI','OI BIA, O QUE VOCÊ DESCOBRIU','ATÉ AGORA? CONTINUA EXPLORANDO','O MUNDO MINHA FILHA.','A/Z: LEVANTAR'),
 }
 for d in DISCOVERIES:
     if d.get('plush'):
@@ -256,7 +284,7 @@ for i,(chr_,mp,pal,n,_) in fields.items():
     for k in kinds:
         rows=[[idxs[' ']]*32 for _ in range(6)]
         rows[0]=[slot+len(chars)]*32
-        for yy,txt in zip((1,2,3,5),OUT_PAGES[k]):
+        for yy,txt in zip((1,2,3,4,5) if k=='father' else (1,2,3,5),OUT_PAGES[k]):
             assert len(txt)<=30,txt
             for xx,ch in enumerate(txt,1):rows[yy][xx]=idxs[ch]
         maps[k]=b''.join(u16(v) for row in rows for v in row)
@@ -1257,7 +1285,7 @@ for i,sector in enumerate(SECTORS):
 a.l('irq');a.e(0x40)
 code=a.finish();assert len(code)<0x7fc0;rom[:len(code)]=code
 # Header + vectors, NTSC, ROM-only, 1 MiB. No copyrighted BIOS or game data.
-rom[0x7fc0:0x7fd5]=b'BIA E LUME V0.14'.ljust(21,b' ')
+rom[0x7fc0:0x7fd5]=b'BIA E LUME V0.15'.ljust(21,b' ')
 rom[0x7fd5:0x7fdc]=bytes([0x20,0,10,0,1,0x33,0])
 for v in [0x7fe4,0x7fe6,0x7fe8,0x7fea,0x7fee,0x7ff4,0x7ff8,0x7ffa,0x7ffe]:rom[v:v+2]=u16(a.labels['irq'])
 rom[0x7ffc:0x7ffe]=u16(a.labels['reset'])
@@ -1265,9 +1293,9 @@ rom[0x7fdc:0x7fe0]=b'\0\0\0\0'
 checksum=(sum(rom)+510)&0xffff
 rom[0x7fdc:0x7fe0]=u16(checksum^0xffff)+u16(checksum)
 assert sum(rom)&0xffff==checksum
-path=OUT/'Bia-e-Lume-v0.14.sfc';path.write_bytes(rom)
+path=OUT/'Bia-e-Lume-v0.15.sfc';path.write_bytes(rom)
 # Reference previews of encoded graphics, before hardware output.
 for name,im in [('title',title_preview),('settings',settings_preview),('room',room_preview),('kitchen',kitchen_preview),('inventory',inventory_preview),('leave',leave_preview)]:im.save(OUT/(name+'-preview.png'))
 for i,(_,_,_,_,im) in fields.items():im.save(OUT/f'field_{i}-preview.png')
-(OUT/'manifest.json').write_text(json.dumps({'rom_bytes':len(rom),'checksum':checksum,'code_bytes':len(code),'tiles':{'title':title_n,**{f'field_{i}':v[3] for i,v in fields.items()},'settings':settings_n,'room':room_n,'kitchen':kitchen_n,'inventory':inventory_n,'leave':leave_n},'inventory_slots':inventory_slots,'dialog_slot':dialog_slot,'room_decorations':PLUSH_TOYS,'room_plush_collisions':PLUSH_COLLISIONS,'assets':manifests,'labels':a.labels,'outdoor':{'home':HOME,'spawn':SPAWN,'bounds':BOUNDS,'sectors':SECTORS,'discoveries':DISCOVERIES,'ambient':AMBIENT}},indent=2))
+(OUT/'manifest.json').write_text(json.dumps({'rom_bytes':len(rom),'checksum':checksum,'code_bytes':len(code),'tiles':{'title':title_n,**{f'field_{i}':v[3] for i,v in fields.items()},'settings':settings_n,'room':room_n,'kitchen':kitchen_n,'inventory':inventory_n,'leave':leave_n},'inventory_slots':inventory_slots,'dialog_slot':dialog_slot,'room_decorations':PLUSH_TOYS,'room_plush_collisions':PLUSH_COLLISIONS,'assets':manifests,'labels':a.labels,'outdoor':{'home':HOME,'spawn':SPAWN,'bounds':BOUNDS,'sectors':SECTORS,'discoveries':DISCOVERIES,'ambient':AMBIENT,'details':FOREST_DETAILS,'dialogue':OUT_PAGES}},indent=2))
 print(path, 'code',len(code),'tiles:',title_n,[v[3] for v in fields.values()],settings_n,'checksum',hex(checksum))
